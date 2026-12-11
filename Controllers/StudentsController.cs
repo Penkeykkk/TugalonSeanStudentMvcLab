@@ -26,21 +26,15 @@ namespace StudentMvcLab.Controllers
         }
 
         // GET: Students/Details/5
-        public async Task<IActionResult> Details(int? id)
+        public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
             var student = await _context.Students
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (student == null)
-            {
-                return NotFound();
-            }
+                .Include(s => s.Enrollments)
+                    .ThenInclude(e => e.Course)
+                        .ThenInclude(c => c!.Department)
+                .FirstOrDefaultAsync(s => s.Id == id);
 
-            return View(student);
+            return student == null ? NotFound() : View(student);
         }
 
         // GET: Students/Create
